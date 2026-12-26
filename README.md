@@ -20,7 +20,7 @@ NPC-driven carts can also be given a random position to go to and attempt to fol
 
 ### To Do:
 - [ ] Cairns
-	- [ ] Node graph
+	- [X] Node graph
 	- [ ] A* pathfinding
 	- [ ] Caching paths
 	- [ ] Blocks and registration API
