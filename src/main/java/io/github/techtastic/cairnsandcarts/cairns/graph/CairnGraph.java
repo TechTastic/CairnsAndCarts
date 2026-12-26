@@ -1,22 +1,16 @@
 package io.github.techtastic.cairnsandcarts.cairns.graph;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.ListCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.techtastic.cairnsandcarts.CairnsAndCarts;
-import net.minecraft.client.Minecraft;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 public class CairnGraph extends SavedData {
 	private static final Codec<CairnGraph> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -29,7 +23,7 @@ public class CairnGraph extends SavedData {
 		return graph;
 	}));
 	private static final SavedDataType<CairnGraph> TYPE = new SavedDataType<>(
-		Identifier.fromNamespaceAndPath(CairnsAndCarts.ID, "graph"),
+		CairnsAndCarts.id("graph"),
 		CairnGraph::new,
 		CODEC,
 		null
@@ -61,6 +55,50 @@ public class CairnGraph extends SavedData {
 
 	public Node getNode(UUID id) {
 		return NODES.get(id);
+	}
+
+	public List<Node> getAllNodes() {
+		return NODES.values().stream().toList();
+	}
+
+	public Edge createEdge(@NotNull Node nodeA, @NotNull Node nodeB) {
+		return createEdge(nodeA, nodeB, Edge.Access.ANY);
+	}
+
+	public Edge createEdge(@NotNull Node nodeA, @NotNull Node nodeB, Edge.Access access) {
+		UUID id = UUID.randomUUID();
+		Edge edge = new Edge(id, nodeA.id, nodeB.id, access);
+		EDGES.put(id, edge);
+		this.setDirty();
+		return edge;
+	}
+
+	public void removeEdge(@NotNull UUID id) {
+		EDGES.remove(id);
+		this.setDirty();
+	}
+
+	public @Nullable Edge getEdge(UUID id) {
+		return EDGES.get(id);
+	}
+
+	public List<Edge> getEdges(Node node) {
+		List<Edge> edges = new ArrayList<>();
+		EDGES.values().forEach(edge -> {
+			if (edge.nodeA == node.id || edge.nodeB == node.id)
+				edges.add(edge);
+		});
+		return edges;
+	}
+
+	public List<Edge> getAllEdges() {
+		return EDGES.values().stream().toList();
+	}
+
+	public void clear() {
+		NODES.clear();
+		EDGES.clear();
+		this.setDirty();
 	}
 
 	public record Node(UUID id, Vec3 position, String name, String lore) {
