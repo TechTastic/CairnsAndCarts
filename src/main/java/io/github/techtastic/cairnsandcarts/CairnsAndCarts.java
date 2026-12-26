@@ -23,6 +23,8 @@ public class CairnsAndCarts implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		CACCommands.registerArgumentTypes();
+
 		CommandRegistrationCallback.EVENT.register(CACCommands::register);
 
 		ServerTickEvents.START_LEVEL_TICK.register(level -> {

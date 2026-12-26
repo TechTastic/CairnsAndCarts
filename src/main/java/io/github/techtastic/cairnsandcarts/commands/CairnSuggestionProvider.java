@@ -22,7 +22,4 @@ public class CairnSuggestionProvider {
 		List<CairnGraph.Edge> edges = graph.getAllEdges();
 		return SuggestionContext.suggest(edges.stream().map(edge -> edge.id().toString()), builder);
 	});
-
-	public static SuggestionProvider<CommandSourceStack> EDGE_ACCESS_SUGGESTIONS = SuggestionProviders.serverOnly((server, context, builder) ->
-		SuggestionContext.suggest(Arrays.stream(CairnGraph.Edge.Access.values()).map(Enum::name), builder));
 }

@@ -108,7 +108,7 @@ public class CairnGraph extends SavedData {
 			Codec.STRING.fieldOf("id").forGetter(node -> node.id.toString()),
 			Vec3.CODEC.fieldOf("position").forGetter(Node::position),
 			Codec.STRING.optionalFieldOf("name").forGetter(node -> Optional.ofNullable(node.name)),
-			Codec.STRING.optionalFieldOf("lore").forGetter(node -> Optional.ofNullable(node.name))
+			Codec.STRING.optionalFieldOf("lore").forGetter(node -> Optional.ofNullable(node.lore))
 		).apply(instance, (id, position, name, lore) -> new Node(UUID.fromString(id), position, name.orElse(null), lore.orElse(null))));
 	}
 
