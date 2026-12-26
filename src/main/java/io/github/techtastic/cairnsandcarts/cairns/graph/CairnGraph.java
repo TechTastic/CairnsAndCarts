@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.techtastic.cairnsandcarts.CairnsAndCarts;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.Vec3;
@@ -32,8 +33,8 @@ public class CairnGraph extends SavedData {
 	private final HashMap<UUID, Node> NODES = new HashMap<>();
 	private final HashMap<UUID, Edge> EDGES = new HashMap<>();
 
-	public static CairnGraph get(MinecraftServer server) {
-		return server.getDataStorage().computeIfAbsent(TYPE);
+	public static CairnGraph get(ServerLevel level) {
+		return level.getDataStorage().computeIfAbsent(TYPE);
 	}
 
 	public Node createNode(@NotNull Vec3 position, @Nullable String name, @Nullable String lore) {
@@ -46,10 +47,11 @@ public class CairnGraph extends SavedData {
 
 	public void removeNode(@NotNull UUID id) {
 		NODES.remove(id);
-		EDGES.values().forEach(edge -> {
-			if (edge.nodeA == id || edge.nodeB == id)
+		Edge[] edges = EDGES.values().toArray(new Edge[0]);
+		for (Edge edge : edges) {
+			if (id.equals(edge.nodeA) || id.equals(edge.nodeB))
 				EDGES.remove(edge.id);
-		});
+		}
 		this.setDirty();
 	}
 
@@ -85,7 +87,7 @@ public class CairnGraph extends SavedData {
 	public List<Edge> getEdges(Node node) {
 		List<Edge> edges = new ArrayList<>();
 		EDGES.values().forEach(edge -> {
-			if (edge.nodeA == node.id || edge.nodeB == node.id)
+			if (node.id.equals(edge.nodeA) || node.id.equals(edge.nodeB))
 				edges.add(edge);
 		});
 		return edges;
@@ -109,7 +111,7 @@ public class CairnGraph extends SavedData {
 			Codec.STRING.optionalFieldOf("lore").forGetter(node -> Optional.ofNullable(node.name))
 		).apply(instance, (id, position, name, lore) -> new Node(UUID.fromString(id), position, name.orElse(null), lore.orElse(null))));
 	}
-	
+
 	public record Edge(UUID id, UUID nodeA, UUID nodeB, Access access) {
 		private static final Codec<Edge> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.STRING.fieldOf("id").forGetter(edge -> edge.id.toString()),

@@ -26,7 +26,7 @@ public class CairnsAndCarts implements ModInitializer {
 		CommandRegistrationCallback.EVENT.register(CACCommands::register);
 
 		ServerTickEvents.START_LEVEL_TICK.register(level -> {
-			CairnGraph graph = CairnGraph.get(level.getServer());
+			CairnGraph graph = CairnGraph.get(level);
 			List<CairnGraph.Node> nodes = graph.getAllNodes();
 			List<CairnGraph.Edge> edges = graph.getAllEdges();
 			for (CairnGraph.Node node : nodes) {

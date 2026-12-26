@@ -12,20 +12,21 @@ import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.UUID;
 
 public class CACCommands {
 	private static int addNode(CommandContext<CommandSourceStack> context, Vec3 position, String name, String lore) {
-		CairnGraph graph = CairnGraph.get(context.getSource().getServer());
-		CairnGraph.Node node = graph.createNode(context.getSource().getPosition(), null, null);
+		CairnGraph graph = CairnGraph.get(context.getSource().getLevel());
+		CairnGraph.Node node = graph.createNode(position, name, lore);
 		context.getSource().sendSuccess(() -> Component.literal("Node Added: " + node.id()), false);
 		return Command.SINGLE_SUCCESS;
 	}
 
 	private static int addLink(CommandContext<CommandSourceStack> context, CairnGraph.Edge.Access access) {
-		CairnGraph graph = CairnGraph.get(context.getSource().getServer());
+		CairnGraph graph = CairnGraph.get(context.getSource().getLevel());
 		CairnGraph.Node nodeA = graph.getNode(UuidArgument.getUuid(context, "nodeA"));
 		if (nodeA == null) {
 			context.getSource().sendFailure(Component.literal("Node A with this UUID does not exist!"));
@@ -68,7 +69,7 @@ public class CACCommands {
 				.then(Commands.argument("id", UuidArgument.uuid())
 					.suggests(CairnSuggestionProvider.NODE_SUGGESTIONS)
 					.executes(context -> {
-						CairnGraph graph = CairnGraph.get(context.getSource().getServer());
+						CairnGraph graph = CairnGraph.get(context.getSource().getLevel());
 						UUID id = UuidArgument.getUuid(context, "id");
 						graph.removeNode(id);
 						context.getSource().sendSuccess(() -> Component.literal("Node Removed: " + id), false);
@@ -93,7 +94,7 @@ public class CACCommands {
 				.then(Commands.argument("id", UuidArgument.uuid())
 					.suggests(CairnSuggestionProvider.EDGE_SUGGESTIONS)
 					.executes(context -> {
-						CairnGraph graph = CairnGraph.get(context.getSource().getServer());
+						CairnGraph graph = CairnGraph.get(context.getSource().getLevel());
 						UUID id = UuidArgument.getUuid(context, "id");
 						graph.removeEdge(id);
 						context.getSource().sendSuccess(() -> Component.literal("Nodes unlinked: " + id), false);
@@ -103,7 +104,7 @@ public class CACCommands {
 			)
 			.then(Commands.literal("clear")
 				.executes(context -> {
-					CairnGraph.get(context.getSource().getServer()).clear();
+					CairnGraph.get(context.getSource().getLevel()).clear();
 					context.getSource().sendSuccess(() -> Component.literal("Cairn Graph cleared!"), false);
 					return Command.SINGLE_SUCCESS;
 				})
