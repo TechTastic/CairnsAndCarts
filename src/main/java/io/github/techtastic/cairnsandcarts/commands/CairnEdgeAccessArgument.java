@@ -64,6 +64,6 @@ public class CairnEdgeAccessArgument implements SerializableArgument.ContextFree
 		TYPE = SerializableArgument.singletonType(INSTANCE);
 		VALUES = CairnGraph.Edge.Access.values();
 		EXAMPLES = Arrays.stream(VALUES).map(Enum::name).collect(Collectors.toSet());
-		ERROR_INVALID = new DynamicCommandExceptionType((value) -> Component.translatableEscape("argument.cairn.access.invalid", value));
+		ERROR_INVALID = new DynamicCommandExceptionType((value) -> Component.translatableEscape("argument.cairn.access.invalid", value, EXAMPLES.toArray()));
 	}
 }

@@ -1,2 +1,5 @@
 {
+	"argument.cairn.access.invalid": "%s is not a valid enum value for Edge.Access! Expected %s",
+	"argument.cairn.node.invalid": "Node with ID %s does not exist!",
+	"argument.cairn.edge.invalid": "Edge with ID %s does not exist!"
 }
